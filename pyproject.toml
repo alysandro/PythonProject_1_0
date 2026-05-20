@@ -1,0 +1,188 @@
+[project]
+name = "pythonproject-1-0"
+version = "0.1.0"
+description = "Курсовая работа № 1"
+authors = [
+    {name = "ALEXANDR_SH",email = "sandro.86@bk.ru"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["requests (>=2.32.5,<3.0.0)", "python-decouple (==3.8)", "json-log-formatter (>=1.1.1,<2.0.0)", "colorlog (>=6.10.1,<7.0.0)", "pandas[exele] (>=3.0.3,<4.0.0)"] # Основные зависимости приложения (библиотеки)
+
+[tool.poetry]
+# Настройки специфичные для пакетного менеджера Poetry
+packages = [{ include = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+python-decouple = "^3.1"
+colorlog = "^6.0.0"
+
+[tool.poetry.group.lint.dependencies]
+# Инструменты для проверки качества кода и типов
+ruff = "^0.9.2"    # Заменяет Black, isort и Flake8 (быстрый линтер на Rust)
+mypy = "^1.14.0"   # Статический анализатор типов
+types-requests = "^2.32.0"  # Добавляем stub‑файлы для requests
+
+[tool.poetry.group.dev.dependencies]
+# Зависимости для разработки и тестирования
+pytest = "^9.0.2"
+covdefaults = "^2.3.0"
+pytest-cov = "^7.0.0" # Добавьте это (актуальная версия на 2026)
+poethepoet = "^0.40.0"
+mypy = "^1.19.1"
+pandas-stubs = "^3.0.0.260204"
+
+[build-system]
+# Настройки сборки пакета
+requires = ["poetry-core>=2.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+# Глобальные настройки Ruff (аналог настроек Black и Flake8)
+line-length = 119
+target-version = "py312"
+respect-gitignore = true
+exclude = [".git", ".ruff_cache", ".venv", "venv"]
+
+[tool.ruff.lint]
+
+select  = [
+    # Настройки правил линтера
+#    "E",   # pycodestyle (ошибки стиля: пробелы, отступы)
+#    "W",   # pycodestyle (предупреждения: лишние пустые строки)
+#    "F",   # Pyflakes (критические ошибки: импортирован, но не используется; переменная не задана)
+#    "I",   # isort (автоматическая сортировка импортов)
+#    "B",   # flake8-bugbear (поиск логических ошибок и "плохих практик")
+#    "UP",  # pyupgrade (предлагает заменить старый синтаксис на новый, например Python 3.12+)
+#
+#    "C",   # Pyflakes (ошибки, связанные с циклическими импортами)
+#    "M",   # Общие ошибки (например, нет нужного пакета)
+#    "R",   # Предупреждения об ошибках в переменных
+#    "D",   # Ошибки в докстрингах (нежелательно, но возможно, если хотите)
+#    "T"    # Типы данных и аннотации
+    "ALL",  #  Все
+]
+
+ignore = [
+    "E501", # Игнорировать длину строки, если вы не хотите, чтобы Ruff её проверял
+    "ANN401", # Dynamically typed expressions (typing.Any) are disallowed in `**kwargs"
+    "CPY001", # Missing copyright notice at top of file
+    "D", # Rules about docstrings
+    "DOC", # Rules about docstrings
+    "EM101", # Exception must not use a string literal, assign to variable first
+    "TRY003", # Avoid specifying long messages outside the exception class
+    "COM812", # Trailing comma missing
+    "PLC0414", # Import alias does not rename original package
+    "PLR6301", # Method could be a function, class method, or static method
+    "RUF001", # String contains ambiguous
+    "EM102", # Exception must not use an f-string literal, assign to variable first
+    "TRY300", # Consider moving this statement to an `else` block
+    "RUF002",
+    "RUF003",
+    "T201",
+]
+
+preview = false
+
+[tool.ruff.lint.isort]
+# Настройка поведения сортировки импортов
+lines-after-imports = 2
+force-sort-within-sections = true
+known-first-party = ["src"]
+combine-as-imports = true
+
+[tool.ruff.format]
+# Настройки автоматического форматирования кода
+quote-style = "single" # Использовать двойные кавычки (как в Black)
+indent-style = "space" # Использовать пробелы вместо табов
+skip-magic-trailing-comma = false
+# Не убирать запятую в конце списка, если она там есть
+line-ending = "lf"
+
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "S101", # Use of `assert` detected
+    "ANN201", # Missing return type annotation for public function
+    "ANN001", # Missing type annotation for function argument
+    "SLF001", # Private member accessed
+    "S105", # Possible hardcoded password
+    "S311", # Standard pseudo-random generators are not suitable for cryptographic purposes
+    "ARG", # Unused method argument
+    "PLR2004",
+]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+
+
+[tool.mypy]
+python_version = "3.12"
+strict = false  # временно снижаем строгость
+files = ["src"]  # явно указываем директорию для проверки
+exclude = [
+    "venv",
+    ".venv",
+    "build",
+    "dist",
+    "tests"
+]
+show_error_codes = true
+ignore_missing_imports = true
+disallow_incomplete_defs = false
+disallow_untyped_defs = false  # снижаем строгость для начала
+warn_unused_ignores = true
+warn_no_return = false
+warn_unreachable = true
+no_implicit_optional = true
+allow_redefinition = true
+follow_imports = "skip"  # не углубляемся в импорты зависимостей
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disable_error_code = ["no-untyped-def"]
+
+[tool.pytest.ini_options]
+# Настройки фреймворка для тестирования
+testpaths = ["tests"]
+# Добавляем флаги: --cov указывает на папку с кодом, --cov-report=term-missing покажет пропущенные строки в терминале
+python_files = ["test_*.py", "*_test.py"]
+python_functions = ["test*"]
+# addopts — это параметры по умолчанию:
+# --cov=src: считать покрытие в папке src
+# --cov-report=term-missing: выводить в консоль пропущенные строки
+# --cov-report=xml: формировать файл coverage.xml для CI
+#addopts = "--cov=src --cov-report=term-missing --cov-report=xml"
+addopts = "--cov=src --cov-report term-missing"
+
+#[tool.poetry.scripts]
+## Быстрые команды для запуска через 'poetry run <command>'
+## Проверить код на ошибки:
+#lint = "ruff check src tests && mypy src"
+## Исправить ошибки стиля и отформатировать:
+#format = "ruff check --fix src tests && ruff format src tests"
+#test = "pytest"
+
+[tool.poe.tasks]
+# Задача для проверки кода (Линтинг)
+lint = [
+  { cmd = "ruff check src tests" },
+  { cmd = "mypy src" }
+]
+
+# Задача для исправления и форматирования
+format = [
+  { cmd = "ruff check --fix src tests" },
+  { cmd = "ruff format src tests" }
+]
+
+# Задача для тестов
+test = "pytest"
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 80
+
